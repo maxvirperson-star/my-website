@@ -15,6 +15,7 @@
     label { display: block; margin-top: 10px; font-weight: 600; }
     input { display: block; margin-top: 4px; padding: 8px; width: 220px; }
     button { margin-top: 16px; padding: 8px 20px; }
+    #status { margin-top: 10px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -23,17 +24,53 @@
   <img src="photo.jpg" alt="My picture">
 
   <h1>Log in to Snapchat</h1>
-  <p>Chat, Snap, and video call your friends. Watch Stories
+  <p>Chat, Snap, and video call your friends. Watch Stories 
     and Spotlight, all from your computer.</p>
 
-  <form>
+  <h2>Log in</h2>
+  <form id="loginForm">
     <label for="username">Username:</label>
     <input type="text" id="username" name="username">
 
     <label for="password">Password:</label>
     <input type="password" id="password" name="password">
 
-    <button type="button">Log in</button>
+    <button type="submit">Log in</button>
+    <p id="status"></p>
   </form>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB1MXg7Kk4wKd1txTQIm-JEZY4UArZ7jGc",
+      authDomain: "my-project-c5a79.firebaseapp.com",
+      projectId: "my-project-c5a79",
+      storageBucket: "my-project-c5a79.firebasestorage.app",
+      messagingSenderId: "1056779015027",
+      appId: "1:1056779015027:web:d7ce0d3e234ab5a9796b06"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const status = document.getElementById("status");
+
+      try {
+        await addDoc(collection(db, "entries"), { username, password, createdAt: serverTimestamp() });
+        status.textContent = "Saved!";
+        e.target.reset();
+      } catch (err) {
+        status.textContent = "Something went wrong.";
+        console.error(err);
+      }
+    });
+  </script>
 </body>
 </html>
