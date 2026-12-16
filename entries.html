@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Entries</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { border: 1px solid #ccc; padding: 8px; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Saved entries</h1>
+  <table>
+    <tr><th>Username</th><th>Password</th></tr>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB1MXg7Kk4wKd1txTQIm-JEZY4UArZ7jGc",
+      authDomain: "my-project-c5a79.firebaseapp.com",
+      projectId: "my-project-c5a79",
+      storageBucket: "my-project-c5a79.firebasestorage.app",
+      messagingSenderId: "1056779015027",
+      appId: "1:1056779015027:web:d7ce0d3e234ab5a9796b06"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const rows = document.getElementById("rows");
+
+    const snapshot = await getDocs(collection(db, "entries"));
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${data.username}</td><td>${data.password}</td>`;
+      rows.appendChild(tr);
+    });
+  </script>
+</body>
+</html>
